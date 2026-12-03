@@ -323,7 +323,11 @@ async function load(force) {
     return;
   }
   if (!LIVE) {
-    if (force) setStatus(true, 'Bu sayfa kayıtlı bir kopya; saatte bir otomatik güncellenir. Anlık yenileme için masaüstündeki "Kanal Paneli" kısayolunu kullanın.');
+    // saved copy: the PC rewrites this file every 15 minutes, so reloading picks up the newest numbers
+    if (force) { location.reload(); return; }
+    const age = (Date.now() / 1000 - ((D && D.generated_ts) || 0)) / 60;
+    setStatus(true, age > 40 ? `Son veri ${D.generated} tarihli. Bilgisayar uykudaysa açılınca 15 dakika içinde güncellenir.` : '');
+    if (!window._reloadTimer) window._reloadTimer = setTimeout(() => location.reload(), 5 * 60 * 1000);
     return;
   }
   btn.disabled = true; btn.classList.add('busy');
@@ -594,7 +598,7 @@ else if (REMOTE) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(false); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-else setTimeout(() => location.reload(), 30 * 60 * 1000);
+else load(false);
 </script>
 </body>
 </html>
