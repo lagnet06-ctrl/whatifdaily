@@ -19,7 +19,7 @@
   --page: #f3f3f1; --side: #fbfbfa; --surface-1: #ffffff; --surface-2: #f6f6f4;
   --border: #e6e6e2; --grid: #eeeeeb;
   --text-primary: #191919; --text-secondary: #666666; --text-tertiary: #8d8d8d;
-  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; --series-5: #8a5cf5;
   --good: #008a17; --warn: #b26b00; --off: #9a9a9a; --bad: #d03b3b;
   --accent: #191919; --accent-ink: #ffffff;
   --shadow: 0 1px 2px rgba(0,0,0,.04), 0 2px 8px rgba(0,0,0,.04);
@@ -30,7 +30,7 @@
     --page: #0f0f0f; --side: #141414; --surface-1: #191919; --surface-2: #202020;
     --border: #2a2a2a; --grid: #252525;
     --text-primary: #efefef; --text-secondary: #9c9c9c; --text-tertiary: #737373;
-    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-5: #9b72f7;
     --good: #0aac23; --warn: #d28e05; --off: #6f6f6f; --bad: #eb6263;
     --accent: #efefef; --accent-ink: #191919;
     --shadow: none;
@@ -186,7 +186,7 @@ td a:hover { text-decoration: underline; }
 <body>
 <div class="viz-root">
   <aside>
-    <div class="brand"><div class="mark">W</div><div><b>Kanal Paneli</b><span>Iffaloo · Ifwonk</span></div></div>
+    <div class="brand"><div class="mark">W</div><div><b>Kanal Paneli</b><span>Iffaloo · Ifwonk · Kafa Kurcala</span></div></div>
     <nav id="nav"></nav>
     <div class="side-foot">
       <div class="live"><span class="dot" id="liveDot"></span><span id="liveTxt"></span></div>
@@ -242,7 +242,7 @@ function keyPrompt() {
 }
 let D = null;
 
-const COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)'];
+const COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-5)', 'var(--series-3)', 'var(--series-4)'];
 const plat = c => c.platform || 'youtube';
 const subWord = c => plat(c) === 'youtube' ? 'abone' : 'takipçi';
 const nf = new Intl.NumberFormat('tr-TR');
