@@ -139,6 +139,10 @@ td.num { font-size: 15px; }
 .tools input { flex: 1 1 200px; } .tools input, .tools select { min-height: 38px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 6px 12px; min-width: 0; }
 .st { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .st.good { color: var(--good); } .st.warn { color: var(--warn); } .st.bad { color: var(--bad); }
+.goal { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 10px 16px; align-items: center; }
+.goal .bar { height: 10px; border-radius: 5px; background: var(--sunk); overflow: hidden; }
+.goal .bar i { display: block; height: 100%; min-width: 4px; border-radius: 5px; background: var(--c); }
+.goal > span:nth-child(3n) { text-align: right; }
 .empty { color: var(--ink2); padding: 20px 0; }
 .skip { position: absolute; left: -999px; } .skip:focus { left: 8px; top: 8px; z-index: 9; background: var(--surface); padding: 8px; }
 .tabs { display: none; }
@@ -164,6 +168,7 @@ td.num { font-size: 15px; }
   .slot { position: static; transform: none; order: var(--o); width: 100%; height: auto; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; padding: 10px 12px; margin-bottom: 6px; border-width: 1px 1px 1px 5px; border-style: solid; border-color: var(--line); border-left-color: var(--c); }
   .slot b { min-width: 44px; font-size: 16px; } .slot .dots { margin: 0 0 0 auto; gap: 5px; } .slot .m { width: 11px; height: 11px; }
   .slot .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+  .goal { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; } .goal .bar { grid-row: auto; grid-column: 1 / -1; order: 0; margin-bottom: 8px; } .goal a { grid-column: 1; } .goal > span:nth-child(3n) { grid-column: 2; }
   .hide-s { display: none; }
 }
 @media (min-width: 801px) { .slot .label { display: none; } .only-s { display: none; } }
@@ -257,6 +262,13 @@ function dayBox(only) {
 }
 const notes = list => list.length ? `<ul class="notes">${list.map(w => `<li class="${w.level === 'red' ? 'red' : ''}"><span><b>${w.level === 'red' ? 'Sorun' : 'Dikkat'}</b> ${esc(w.text)}</span>${w.renew && LIVE ? `<button type="button" class="btn" data-renew="${esc(w.renew)}">İzni yenile</button>` : ''}</li>`).join('')}</ul>` : '';
 
+function goalBox() {
+  const G = D.goal; if (!G) return '';
+  const days = Math.max(0, Math.ceil((new Date(G.until + 'T23:59:59') - Date.now()) / 864e5));
+  return `<section class="box"><div class="top"><h2>Hedef: her YouTube kanalında ${G.subs} abone</h2><span class="sm dim">${days ? days + ' gün kaldı' : 'Süre doldu'}</span></div><div class="goal">${brands.filter(b => !b.closed).map(b => {
+    const n = (b.accounts.find(a => a.platform === 'youtube') || {}).subs, left = G.subs - (n || 0);
+    return `<a class="brandrow" style="min-width:0" href="#${b.id}">${avatar(b)}<span>${esc(b.name)}</span></a><span class="bar" style="${col(b.id)}" aria-hidden="true"><i style="width:${Math.min(100, (n || 0) / G.subs * 100)}%"></i></span><span class="sm"><b class="n">${fmt(n)}</b> <span class="dim">${left <= 0 ? 'hedef tamam' : days ? 'günde ' + Math.ceil(left / days) + ' gerekli' : left + ' eksik'}</span></span>`; }).join('')}</div></section>`;
+}
 function bugun() {
   const t = D.plan.filter(r => dayOf(r.t) === new Date().toDateString()), done = t.filter(r => r.state === 'ok' || r.state === 'eksik').length;
   const next = D.plan.find(r => r.t > nowS() && r.state === 'planli');
@@ -268,7 +280,7 @@ function bugun() {
       <div><div class="dim sm">Abone ve takipçi</div><div class="v">${fmt(add(accs, a => a.subs))}</div><div class="sm dim">${g ? `<span class="${g.subs > 0 ? 'gain' : ''}">${g.subs >= 0 ? '+' : ''}${fmt(g.subs)}</span> ${span(g.hours)}` : ''}</div></div>
       <div><div class="dim sm">Yayındaki video</div><div class="v">${fmt(videos.length)}</div><div class="sm dim">${brands.length} kanal, ${accs.length} hesap</div></div>
       <div><div class="dim sm">Beğeni</div><div class="v">${fmt(likes)}</div><div class="sm dim">1.000 izlenmede ${views ? nf.format(Math.round(likes / views * 1e4) / 10) : '–'}</div></div></section>
-    <div class="cols">${chartBox()}<section class="box"><div class="top"><h2>${fresh.length ? 'Son 24 saatte en çok izlenen' : 'En çok izlenen'}</h2><a class="sm" href="#videolar">Tüm videolar</a></div>
+    ${goalBox()}<div class="cols">${chartBox()}<section class="box"><div class="top"><h2>${fresh.length ? 'Son 24 saatte en çok izlenen' : 'En çok izlenen'}</h2><a class="sm" href="#videolar">Tüm videolar</a></div>
       ${vlist(fresh.length ? fresh : videos.slice().sort((a, b) => b.views - a.views).slice(0, 7), fresh.length ? 'gain' : 'views')}</section></div>`;
   drawChart();
 }
