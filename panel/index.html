@@ -1,483 +1,316 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kanal Paneli</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#16212a">
+<meta name="theme-color" content="#eef1f4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Kanal Paneli">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2313222d'/%3E%3Cpath d='M6 9h13M6 16h20M6 23h9' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23145a9c'/%3E%3Cpath d='M4 12V8M8 12V4M12 12V6.5' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
-:root {
-  color-scheme: light;
-  --page: #e8edf0; --surface: #f7f9fa; --sunk: #dde4e8; --line: #cfd8dd; --hair: #e0e7ea;
-  --ink: #13222d; --ink2: #4c5f6b; --ink3: #667884;
-  --iffaloo: #2a78d6; --ifwonk: #eb6834; --kafa: #1baf7a; --twigonaut: #4a3aa7; --bilgi: #e34948; --acaba: #8797a1;
-  --good: #1b7a43; --warn: #8a5a00; --bad: #b42318; --warn-bg: #f6ead0; --bad-bg: #f7dfdb;
-  --num: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Segoe UI", system-ui, sans-serif;
-  --txt: "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --page: #0e171e; --surface: #16212a; --sunk: #0a1116; --line: #2b3a45; --hair: #22303a;
-    --ink: #e6edf1; --ink2: #a3b3bd; --ink3: #82949f;
-    --iffaloo: #3987e5; --ifwonk: #d95926; --kafa: #199e70; --twigonaut: #9085e9; --bilgi: #e66767; --acaba: #74858f;
-    --good: #5fc48a; --warn: #e2ab4a; --bad: #f08a7e; --warn-bg: #33291a; --bad-bg: #3a2220;
-  }
-}
+:root { color-scheme: light dark; --bg: #eef1f4; --card: #fff; --line: #dbe1e7; --ink: #15212c; --mut: #5a6875; --acc: #145a9c; --bar: #2a78d6; --soft: #b7d0ee; --up: #12703f; --warn: #7d4e00; --warnbg: #fdf1d8; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f161c; --card: #18222b; --line: #2a3742; --ink: #e7edf2; --mut: #98a7b4; --acc: #7db7f3; --bar: #3987e5; --soft: #29476a; --up: #5cc48b; --warn: #f3cf8a; --warnbg: #33290f; } }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 var(--txt); -webkit-text-size-adjust: 100%; }
-button, input, select { font: inherit; color: inherit; }
-a { color: inherit; }
-h1, h2, p { margin: 0; }
-h1 { font: 600 27px/1.2 var(--num); text-wrap: balance; }
-h2 { font: 600 17px/1.3 var(--num); }
-:focus-visible { outline: 2px solid var(--iffaloo); outline-offset: 2px; border-radius: 4px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+main { max-width: 1080px; margin: 0 auto; padding: 18px 20px calc(48px + env(safe-area-inset-bottom)); }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; }
 [hidden] { display: none !important; }
-.n { font-family: var(--num); font-variant-numeric: tabular-nums; }
-.dim { color: var(--ink2); } .sm { font-size: 13px; }
 
-.app { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
-.rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 20px 12px 14px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line); }
-.rail .name { font: 600 18px var(--num); padding: 0 10px 14px; }
-.rail a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; text-decoration: none; color: var(--ink2); min-width: 0; }
-.rail a:hover { background: var(--hair); color: var(--ink); }
-.rail a[aria-current] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
-.rail .group { margin: 16px 10px 4px; font-size: 13px; color: var(--ink3); }
-.rail a span.t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rail .badge { margin-left: auto; }
-.rail .foot { margin-top: auto; padding: 14px 10px 0; font-size: 13px; color: var(--ink2); }
-.badge { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font: 600 13px/20px var(--num); text-align: center; }
-.av { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex: none; background: var(--c, var(--sunk)); color: #fff; display: inline-grid; place-items: center; font: 600 12px var(--num); overflow: hidden; }
-.av.big { width: 56px; height: 56px; font-size: 24px; }
-.av img { width: 100%; height: 100%; object-fit: cover; }
-main { padding: 24px clamp(16px, 3vw, 36px) 48px; max-width: 1280px; width: 100%; }
-.head { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
-.head p { color: var(--ink2); margin-top: 4px; max-width: 64ch; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; text-decoration: none; white-space: nowrap; }
-.btn:hover { border-color: var(--ink3); }
-.btn[disabled] { cursor: default; color: var(--ink3); }
-.box { background: var(--surface); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; min-width: 0; }
-.box > .top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.cols { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+header { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+h1 { font-size: 21px; font-weight: 650; margin: 0; flex: 1; }
+#state { color: var(--mut); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--mut); margin-right: 6px; }
+.dot.on { background: #22a565; } .dot.bad { background: #d98b00; }
+#again { width: 40px; height: 40px; border: 1px solid var(--line); background: var(--card); border-radius: 10px; display: grid; place-items: center; }
+#again svg { width: 18px; } #again.go svg { animation: r 1s linear infinite; } @keyframes r { to { transform: rotate(360deg); } }
 
-.notes { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; }
-.notes:empty { display: none; }
-.notes li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 10px 14px; border-radius: 8px; background: var(--warn-bg); }
-.notes li.red { background: var(--bad-bg); }
-.notes b { color: var(--warn); } .notes .red b { color: var(--bad); }
-.notes .btn { margin-left: auto; min-height: 32px; padding: 3px 12px; }
+#notes:not(:empty) { margin-top: 12px; }
+.note { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--warnbg); color: var(--warn); border-radius: 10px; padding: 8px 12px; margin-top: 6px; font-size: 14px; }
+.note button { border: 1px solid currentColor; background: none; border-radius: 8px; padding: 5px 12px; white-space: nowrap; }
 
-/* the day as a broadcast schedule */
-.day { display: grid; grid-template-columns: 132px minmax(0, 1fr); row-gap: 6px; position: relative; }
-.day .who { display: flex; align-items: center; gap: 8px; font-size: 14px; min-width: 0; text-decoration: none; }
-.day .who span.t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lane { position: relative; height: 44px; background: linear-gradient(var(--hair), var(--hair)) 0 50% / 100% 1px no-repeat; }
-.hours { position: relative; height: 20px; font: 13px var(--num); color: var(--ink3); }
-.hours span { position: absolute; transform: translateX(-50%); }
-.slot { position: absolute; z-index: 1; top: 4px; width: 86px; height: 36px; transform: translateX(-50%); padding: 2px 8px; border: 1.5px solid var(--c); border-radius: 7px; background: var(--surface); cursor: pointer; text-align: left; line-height: 1.2; display: flex; flex-direction: column; justify-content: center; }
-.slot b { font: 600 14px var(--num); display: flex; justify-content: space-between; align-items: center; }
-.slot .dots { display: flex; gap: 3px; margin-top: 2px; }
-.slot.planli { border-style: dashed; }
-.slot[aria-expanded=true] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent); }
-.m { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink3); flex: none; }
-.m.ok { background: var(--good); border-color: var(--good); }
-.m.taslak { background: linear-gradient(90deg, var(--warn) 50%, transparent 50%); border-color: var(--warn); }
-.m.bekliyor { border-color: var(--warn); }
-.m.yok { border-radius: 2px; background: var(--bad); border-color: var(--bad); }
-.m.bilinmiyor { border-style: dotted; }
-.nowline { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); pointer-events: none; }
-.key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font-size: 13px; color: var(--ink2); }
-.key span { display: inline-flex; align-items: center; gap: 6px; }
-.detail { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: var(--page); }
-.detail ul, .plain { list-style: none; margin: 8px 0 0; padding: 0; }
-.detail li { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+#chips { display: flex; gap: 8px; overflow-x: auto; margin: 16px -20px; padding: 2px 20px; scrollbar-width: none; }
+#chips::-webkit-scrollbar { display: none; }
+#chips button { flex: none; min-height: 38px; padding: 0 14px; border: 1px solid var(--line); background: var(--card); border-radius: 19px; display: flex; align-items: center; gap: 8px; }
+#chips button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.av { width: 22px; height: 22px; border-radius: 50%; background: var(--line); object-fit: cover; display: block; flex: none; }
 
-.sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 16px 0; }
-.sum > div { padding: 2px 20px; border-left: 1px solid var(--line); min-width: 0; }
-.sum > div:first-child { border-left: 0; }
-.sum .v { font: 600 30px/1.15 var(--num); font-variant-numeric: tabular-nums; }
-.gain { color: var(--good); font-weight: 600; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+#tot { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; }
+#tot > div { padding: 16px 18px; border-left: 1px solid var(--line); min-width: 0; }
+#tot > div:first-child { border-left: 0; }
+#tot span { color: var(--mut); font-size: 14px; display: block; }
+#tot b { text-align: left; font-size: 27px; font-weight: 650; line-height: 1.25; display: block; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+#tot div:first-child b { font-size: 34px; line-height: 1.1; padding: 1px 0; }
+#tot small { font-size: 14px; color: var(--mut); min-height: 20px; display: block; font-variant-numeric: tabular-nums; }
+.up { color: var(--up) !important; font-weight: 600; }
 
-.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--sunk); border-radius: 8px; padding: 2px; }
-.seg button { border: 0; background: none; padding: 4px 12px; border-radius: 6px; cursor: pointer; color: var(--ink2); font-size: 14px; min-height: 30px; }
-.seg button[aria-pressed=true] { background: var(--surface); color: var(--ink); font-weight: 600; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink2); margin-bottom: 8px; }
-.legend i, .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 6px; flex: none; }
-.chart { position: relative; height: 250px; }
-.chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.chart text { fill: var(--ink2); font: 13px var(--num); }
-.tip { position: absolute; z-index: 4; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 13px; white-space: nowrap; box-shadow: 0 6px 18px rgb(8 20 28 / .18); }
-.tip div { display: flex; align-items: center; } .tip b { margin-left: auto; padding-left: 16px; font-family: var(--num); }
+#chart { margin-top: 14px; padding: 14px 18px 10px; position: relative; }
+h2 { font-size: 15px; font-weight: 650; margin: 0; }
+#chart svg { display: block; width: 100%; height: 150px; margin-top: 8px; overflow: visible; }
+#chart text { fill: var(--mut); font-size: 12px; font-variant-numeric: tabular-nums; }
+#tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 8px; padding: 6px 10px; font-size: 13px; white-space: nowrap; transform: translate(-50%, -100%); z-index: 2; }
 
-.vids { list-style: none; margin: 0; padding: 0; }
-.vids a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--hair); text-decoration: none; }
-.vids li:first-child a { border-top: 0; }
-.vids a:hover .ttl { text-decoration: underline; }
-.th { width: 34px; height: 46px; border-radius: 5px; background: var(--sunk); overflow: hidden; display: grid; place-items: center; color: var(--ink3); font: 600 13px var(--num); }
-.th img { width: 100%; height: 100%; object-fit: cover; }
-.ttl { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; overflow-wrap: anywhere; }
-.vids .r { text-align: right; } .vids .r b { font: 600 16px var(--num); display: block; }
+nav { display: flex; align-items: end; gap: 22px; margin: 22px 0 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+nav button { border: 0; background: none; padding: 8px 0 10px; font-size: 17px; font-weight: 600; color: var(--mut); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+nav button[aria-selected=true] { color: var(--ink); border-color: var(--acc); }
+nav .sel { margin-left: auto; display: flex; gap: 8px; padding-bottom: 8px; }
+select { border: 1px solid var(--line); background: var(--card); border-radius: 9px; height: 36px; padding: 0 8px; max-width: 190px; }
 
-.wrap { overflow-x: auto; margin: 0 -20px; padding: 0 20px; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
-th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--hair); vertical-align: middle; }
-th { font-weight: 600; color: var(--ink2); font-size: 13px; white-space: nowrap; }
-tbody tr:last-child td { border-bottom: 0; }
-.num { text-align: right; font-family: var(--num); font-variant-numeric: tabular-nums; white-space: nowrap; }
-td.num { font-size: 15px; }
-.brandrow { display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 150px; }
-.brandrow:hover b { text-decoration: underline; }
-.tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
-.tools input { flex: 1 1 200px; } .tools input, .tools select { min-height: 38px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 6px 12px; min-width: 0; }
-.st { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.st.good { color: var(--good); } .st.warn { color: var(--warn); } .st.bad { color: var(--bad); }
-.goal { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 10px 16px; align-items: center; }
-.goal .bar { height: 10px; border-radius: 5px; background: var(--sunk); overflow: hidden; }
-.goal .bar i { display: block; height: 100%; min-width: 4px; border-radius: 5px; background: var(--c); }
-.goal > span:nth-child(3n) { text-align: right; }
-.empty { color: var(--ink2); padding: 20px 0; }
-.skip { position: absolute; left: -999px; } .skip:focus { left: 8px; top: 8px; z-index: 9; background: var(--surface); padding: 8px; }
-.tabs { display: none; }
+.row { display: grid; grid-template-columns: minmax(230px, 2.2fr) repeat(5, minmax(76px, 1fr)) 116px; gap: 10px; align-items: center; padding: 9px 18px; }
+.row > * { min-width: 0; }
+.head { color: var(--mut); font-size: 13px; padding-bottom: 4px; }
+.n { text-align: right; font-variant-numeric: tabular-nums; transition: color 1.2s; }
+.n.hit { color: var(--acc); transition: none; }
+.n i { font-style: normal; }
+.brand { margin-bottom: 12px; padding-bottom: 6px; }
+.brand .sum { border-bottom: 1px solid var(--line); font-weight: 650; padding: 12px 18px; margin-bottom: 4px; }
+.brand.one { padding-bottom: 0; } .brand.one .sum { border-bottom: 0; margin: 0; }
+.who { display: flex; align-items: center; gap: 10px; }
+.sum .av { width: 30px; height: 30px; }
+.who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who em { white-space: nowrap; font-style: normal; font-weight: 400; color: var(--mut); font-size: 13px; }
+.ic { width: 20px; height: 20px; flex: none; margin: 0 5px; }
+.when { color: var(--mut); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+.closed { opacity: .65; }
 
-@media (max-width: 1060px) { .cols { grid-template-columns: minmax(0, 1fr); gap: 0; } }
-@media (max-width: 800px) {
-  .app { display: block; }
-  .rail { display: none; }
-  main { padding: 18px 14px calc(84px + env(safe-area-inset-bottom)); }
-  h1 { font-size: 23px; }
-  .head { flex-wrap: nowrap; }
-  .box { padding: 16px 14px; }
-  .wrap { margin: 0 -14px; padding: 0 14px; }
-  .tabs { position: fixed; inset: auto 0 0; z-index: 6; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-  .tabs a { text-align: center; padding: 10px 2px 11px; text-decoration: none; color: var(--ink2); font-size: 14px; border-top: 3px solid transparent; margin-top: -1px; min-height: 48px; }
-  .tabs a[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--ink); }
-  .sum { grid-template-columns: 1fr 1fr; row-gap: 16px; }
-  .sum > div { padding: 0 14px; } .sum > div:nth-child(odd) { border-left: 0; }
-  .sum .v { font-size: 25px; }
-  .day { display: flex; flex-direction: column; gap: 0; }
-  .day .hours, .day .who, .day .nowline, .day .corner { display: none; }
-  .lane { display: contents; }
-  .slot { position: static; transform: none; order: var(--o); width: 100%; height: auto; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; padding: 10px 12px; margin-bottom: 6px; border-width: 1px 1px 1px 5px; border-style: solid; border-color: var(--line); border-left-color: var(--c); }
-  .slot b { min-width: 44px; font-size: 16px; } .slot .dots { margin: 0 0 0 auto; gap: 5px; } .slot .m { width: 11px; height: 11px; }
-  .slot .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
-  .goal { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; } .goal .bar { grid-row: auto; grid-column: 1 / -1; order: 0; margin-bottom: 8px; } .goal a { grid-column: 1; } .goal > span:nth-child(3n) { grid-column: 2; }
-  .hide-s { display: none; }
+.vid { display: grid; grid-template-columns: 46px minmax(0, 1fr) repeat(4, 84px); gap: 12px; align-items: center; padding: 9px 18px; border-top: 1px solid var(--line); }
+.vid.head { border: 0; padding: 10px 18px 4px; }
+.pic { width: 46px; height: 46px; border-radius: 8px; background: var(--bg); display: grid; place-items: center; overflow: hidden; }
+.pic img { width: 100%; height: 100%; object-fit: cover; }
+.ti { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sub { color: var(--mut); font-size: 13px; }
+#more { display: block; margin: 14px auto; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 9px 20px; }
+.foot, .empty { color: var(--mut); font-size: 13px; }
+.empty { padding: 26px 18px; text-align: center; }
+
+@media (max-width: 760px) {
+  main { padding: 12px 14px 40px; }
+  #chips { margin: 14px -14px; padding: 2px 14px; }
+  #state { font-size: 13px; }
+  #tot { grid-template-columns: repeat(3, 1fr); }
+  #tot > div { padding: 12px 14px; }
+  #tot > div:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
+  #tot > div:nth-child(2) { border-left: 0; }
+  #tot b { font-size: 21px; }
+  .row.head, .vid.head { display: none; }
+  .row { grid-template-columns: repeat(3, 1fr); gap: 6px 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
+  .brand .sum { padding: 12px 14px; border-bottom: 0; border-top: 0; margin: 0; }
+  .row .who { grid-column: 1 / 3; } .row .when { grid-column: 3; grid-row: 1; }
+  .n { text-align: left; }
+  .n::before { content: attr(data-l); display: block; color: var(--mut); font-size: 12px; font-weight: 400; }
+  .vid { grid-template-columns: 46px repeat(4, minmax(0, 1fr)); gap: 6px 10px; padding: 11px 14px; }
+  .vid .txt { grid-column: 2 / -1; }
+  .vid .txt + .n { grid-column: 1 / 3; }
+  nav .sel { margin: 0; width: 100%; } nav .sel select { flex: 1; max-width: none; height: 40px; }
 }
-@media (min-width: 801px) { .slot .label { display: none; } .only-s { display: none; } }
-@media (prefers-reduced-motion: no-preference) { .btn.busy::before { content: ""; width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: spin .8s linear infinite; } @keyframes spin { to { transform: rotate(1turn); } } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<a class="skip" href="#icerik" onclick="document.getElementById('view').focus();return false">İçeriğe geç</a>
-<div class="app">
-  <nav class="rail" id="rail" aria-label="Bölümler"></nav>
-  <main>
-    <div class="head"><div><h1 id="title">Kanal Paneli</h1><p id="sub"></p></div><button class="btn" id="refresh" type="button">Yenile</button></div>
-    <ul class="notes" id="msg" aria-live="polite"></ul>
-    <div id="view" tabindex="-1" style="outline:0"></div>
-  </main>
-</div>
-<nav class="tabs" id="tabs" aria-label="Bölümler"></nav>
+<main>
+  <header><h1>Kanal Paneli</h1><div id="state" role="status">Yükleniyor</div>
+    <button id="again" aria-label="Şimdi yenile" title="Şimdi yenile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button></header>
+  <div id="notes"></div>
+  <div id="chips" role="group" aria-label="Kanal seç"></div>
+  <section id="tot" class="card" aria-label="Toplamlar"></section>
+  <section id="chart" class="card"><h2>Günlük izlenme</h2><svg role="img"></svg><div id="tip" hidden></div></section>
+  <nav role="tablist"><button role="tab" data-tab="hesap" aria-selected="true">Hesaplar</button><button role="tab" data-tab="video" aria-selected="false">Videolar</button>
+    <div class="sel" hidden><select id="plat" aria-label="Platform"><option value="">Tüm platformlar</option><option value="youtube">YouTube</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option></select>
+      <select id="sort" aria-label="Sıralama"><option value="t">En yeni</option><option value="gain">Son 24 saatte en çok</option><option value="views">En çok izlenen</option><option value="likes">En çok beğenilen</option></select></div></nav>
+  <section id="hesap"></section>
+  <section id="video" class="card" hidden></section>
+  <button id="more" hidden>Daha fazla göster</button>
+  <p class="foot" id="foot"></p>
+</main>
 <script>
-"use strict";
-window.PANEL_REMOTE = {url: 'data.json'};
-const EMBED = null;
-const REMOTE = window.PANEL_REMOTE || null;   // phone app: encrypted data file
-const LIVE = !REMOTE && /^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(location.href);
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const link = u => /^https?:\/\//.test(u || '') ? esc(u) : '#';
-const nf = new Intl.NumberFormat('tr-TR');
-const fmt = n => n == null ? '–' : nf.format(Math.round(n));
-const short = n => n == null ? '–' : n >= 1e6 ? nf.format(Math.round(n / 1e5) / 10) + ' Mn' : n >= 1e4 ? nf.format(Math.round(n / (n >= 1e5 ? 1e3 : 1e2)) / (n >= 1e5 ? 1 : 10)) + ' B' : fmt(n);
-const two = n => String(n).padStart(2, '0');
-const hm = t => { const d = new Date(t * 1000); return two(d.getHours()) + ':' + two(d.getMinutes()); };
-const dm = t => new Date(t * 1000).toLocaleDateString('tr-TR', {day: 'numeric', month: 'short'});
-const dayOf = t => new Date(t * 1000).toDateString();
-const nowS = () => Date.now() / 1000;
-const ago = t => { const m = Math.max(0, Math.round((nowS() - t) / 60)); return m < 1 ? 'az önce' : m < 60 ? m + ' dk önce' : m < 1440 ? Math.round(m / 60) + ' saat önce' : dm(t) + ' ' + hm(t); };
-const span = h => h <= 30 ? 'son ' + h + ' saatte' : 'son ' + Math.round(h / 24) + ' günde';
-const add = (a, f) => { let s = null; for (const x of a) { const v = f(x); if (v != null) s = (s || 0) + v; } return s; };
-const store = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} } };
-const PN = {youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok'};
-const ST = {ok: 'yayında', taslak: 'taslak gönderildi, telefondan paylaşılacak', bekliyor: 'bekleniyor', planli: 'planlı', yok: 'görünmüyor', bilinmiyor: 'kontrol edilemedi'};
+'use strict';
+const REMOTE = true;   // true in the phone copy: data comes from an encrypted file
+const $ = id => document.getElementById(id), fmt = n => n == null ? '–' : n.toLocaleString('tr-TR');
+const PLAT = {youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok'};
+const ICON = {
+  youtube: '<rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="#e0302c"/><path d="M10 8.7v6.6l5.6-3.3z" fill="#fff"/>',
+  instagram: '<rect x="2" y="2" width="20" height="20" rx="6" fill="#c8327c"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.3" fill="#fff"/>',
+  facebook: '<circle cx="12" cy="12" r="10.5" fill="#1b6fe0"/><path d="M13.2 21v-7h2.4l.4-2.9h-2.8V9.4c0-.9.4-1.5 1.6-1.5H16V5.4c-3.6-.7-5.7.7-5.7 3.6v2.1H8V14h2.3v7z" fill="#fff"/>',
+  tiktok: '<rect x="2" y="2" width="20" height="20" rx="6" fill="#111820" stroke="#7b8792" stroke-width=".6"/><path d="M13 6v8.2a2.4 2.4 0 1 1-2.4-2.4M13 6c.3 2.200 1.700 3.500 3.900 3.700" fill="none" stroke="#fff" stroke-width="2.100" stroke-linecap="round"/>'};
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const icon = p => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic'); s.innerHTML = ICON[p]; s.setAttribute('role', 'img'); s.setAttribute('aria-label', PLAT[p]); return s; };
+const store = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) { } } };
+let D = null, meta = {}, pick = store.get('kanal') || '', tab = 'hesap', shown = 40, fails = 0;
 
-let D = null, brands = [], videos = [], byId = {};
-const ui = {day: 0, slot: null, chart: 'gun', range: 14, q: '', brand: '', plat: '', sort: 't', max: 50, bsort: 't'};
+// ---- text is only touched when it changed, so nothing on the page jumps
+function set(node, text, raw) {
+  if (node.textContent === text) return;
+  const was = node._v; node.textContent = text; node._v = raw;
+  if (raw != null && was != null && raw > was) { node.classList.add('hit'); setTimeout(() => node.classList.remove('hit'), 700); }
+}
+const cls = (n, c, on) => n.classList.toggle(c, !!on);
+const sum = (list, f) => { const v = list.map(f).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
+const plus = n => n == null ? '–' : (n > 0 ? '+' : '') + fmt(n);
+const hm = t => new Date(t * 1000).toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'});
+function when(t) {
+  if (!t) return 'okunmadı';
+  const s = Date.now() / 1000 - t, d = new Date(t * 1000), day = x => new Date(x).setHours(0, 0, 0, 0), back = Math.round((day(Date.now()) - day(d)) / 864e5);
+  if (s < 60) return 'şimdi'; if (s < 3600) return Math.floor(s / 60) + ' dk önce';
+  return back === 0 ? 'bugün ' + hm(t) : back === 1 ? 'dün ' + hm(t) : d.toLocaleDateString('tr-TR', {day: 'numeric', month: 'short'});
+}
+const accs = () => D.accounts.filter(a => !pick || a.brand === pick), byKey = k => D.accounts.find(a => a.key === k), brandOf = id => D.brands.find(b => b.id === id);
+const gain = a => a.d1 ? a.d1.views : null;
 
-function take(d) {
-  D = d;
-  brands = d.brands.map(b => ({...b, views: add(b.accounts, a => a.views), subs: add(b.accounts, a => a.subs), count: add(b.accounts, a => a.count)}));
-  byId = Object.fromEntries(brands.map(b => [b.id, b]));
-  videos = brands.flatMap(b => b.accounts.flatMap(a => a.videos.map(v => ({...v, brand: b.id, plat: a.platform}))));
-}
-const col = id => `--c:var(--${esc(id)})`;
-const avatar = (b, big) => `<span class="av${big ? ' big' : ''}" style="${col(b.id)}">${b.avatar ? `<img src="${link(b.avatar)}" alt="" referrerpolicy="no-referrer" data-alt="${esc(b.name[0])}">` : esc(b.name[0])}</span>`;
+function avatar(b) { const i = el('img', 'av'); i.alt = ''; i.referrerPolicy = 'no-referrer'; if (b.avatar) i.src = b.avatar; i.onerror = () => i.removeAttribute('src'); return i; }
 
-/* growth over accounts, with the honest number of hours behind it */
-function grown(accs, key) {
-  const g = accs.map(a => a[key]).filter(Boolean);
-  if (!g.length) return null;
-  return {views: g.reduce((s, x) => s + x.views, 0), subs: g.reduce((s, x) => s + x.subs, 0), hours: Math.max(...g.map(x => x.hours))};
-}
-const gainText = g => g ? `<span class="gain">+${fmt(g.views)}</span> ${span(g.hours)}` : 'Artış için ölçüm birikiyor';
-
-/* ---------- navigation */
-const MAIN = [['bugun', 'Bugün'], ['kanallar', 'Kanallar'], ['videolar', 'Videolar'], ['sistem', 'Sistem']];
-const route = () => { const r = decodeURIComponent(location.hash.slice(1)); return byId[r] || MAIN.some(m => m[0] === r) ? r : 'bugun'; };
-function nav() {
-  const r = route(), w = D.warnings.length, cur = k => k === r ? ' aria-current="page"' : '';
-  $('rail').innerHTML = '<div class="name">Kanal Paneli</div>' + MAIN.map(([k, n]) => `<a href="#${k}"${cur(k)}>${n}${k === 'sistem' && w ? `<span class="badge" title="${w} uyarı">${w}</span>` : ''}</a>`).join('')
-    + '<div class="group">Kanallarım</div>' + brands.map(b => `<a href="#${b.id}"${cur(b.id)}>${avatar(b)}<span class="t">${esc(b.name)}</span></a>`).join('')
-    + `<div class="foot" id="foot"></div>`;
-  $('tabs').innerHTML = MAIN.map(([k, n]) => `<a href="#${k}"${k === (byId[r] ? 'kanallar' : r) ? ' aria-current="page"' : ''}>${n}${k === 'sistem' && w ? ` <span class="badge">${w}</span>` : ''}</a>`).join('');
-  foot();
-}
-const foot = () => { if ($('foot') && D) $('foot').textContent = 'Sayılar ' + ago(D.ts) + ' alındı'; };
-function head(t, s) { $('title').textContent = t; $('sub').innerHTML = s; document.title = t + ' · Kanal Paneli'; }
-
-/* ---------- today */
-const WORD = {ok: 'tamam', eksik: 'eksik', yok: 'yok', bekliyor: 'bekleniyor', planli: 'planlı'};
-function dayBox(only) {
-  const base = new Date(); base.setHours(0, 0, 0, 0); base.setDate(base.getDate() + ui.day);
-  const d0 = base.getTime() / 1000, rows = D.plan.filter(r => dayOf(r.t) === base.toDateString() && (!only || r.brand === only));
-  const x = t => (t - d0) / 3600, lo = 8, hi = 24, pos = h => 4 + (h - lo) / (hi - lo) * 92;
-  const list = brands.filter(b => !b.closed && (!only || b.id === only));
-  const open = rows.find(r => r.brand + r.t === ui.slot), n = x(nowS());
-  return `<section class="box"><div class="top"><h2>Yayın akışı</h2><div class="seg" role="group" aria-label="Gün">${[[-1, 'Dün'], [0, 'Bugün'], [1, 'Yarın']].map(([v, t]) => `<button type="button" data-day="${v}" aria-pressed="${v === ui.day}">${t}</button>`).join('')}</div></div>
-    ${rows.length ? `<div class="day"><span class="corner"></span><div class="hours">${[9, 12, 15, 18, 21].map(h => `<span style="left:${pos(h)}%">${two(h)}:00</span>`).join('')}</div>
-    ${list.map(b => `<a class="who" href="#${b.id}">${avatar(b)}<span class="t">${esc(b.name)}</span></a><div class="lane">${rows.filter(r => r.brand === b.id).map(r => { const id = r.brand + r.t;
-      return `<button type="button" class="slot ${esc(r.state)}" style="${col(b.id)};left:${pos(x(r.t))}%;--o:${rows.indexOf(r)}" data-slot="${id}" aria-expanded="${id === ui.slot}" aria-label="${esc(b.name)} ${hm(r.t)}, ${WORD[r.state]}"><b>${hm(r.t)}</b><span class="label">${esc(b.name)}${r.title ? ': ' + esc(r.title) : ''}</span><span class="dots">${r.marks.map(m => `<i class="m ${esc(m.state)}" title="${PN[m.platform]}: ${ST[m.state]}"></i>`).join('')}</span></button>`; }).join('')}
-      ${ui.day === 0 && n > lo && n < hi ? `<i class="nowline" style="left:${pos(n)}%" title="Şimdi"></i>` : ''}</div>`).join('')}</div>` : '<p class="empty">Bu gün için planlı yayın yok.</p>'}
-    ${open ? `<div class="detail"><b>${hm(open.t)} ${esc(byId[open.brand].name)}</b>${open.title ? ' · ' + esc(open.title) : open.state === 'planli' ? ' · video saatinden önce hazırlanacak' : ''}<ul>${open.marks.map(m => `<li><i class="m ${esc(m.state)}"></i>${PN[m.platform]}: ${m.state === 'ok' ? `<a href="${link(m.url)}" target="_blank" rel="noopener">${hm(m.at)} yayında</a>` : ST[m.state]}</li>`).join('')}</ul></div>` : ''}
-    <div class="key"><span><i class="m ok"></i>Yayında</span><span><i class="m planli"></i>Planlı</span><span><i class="m bekliyor"></i>Bekleniyor</span><span><i class="m taslak"></i>Taslak</span><span><i class="m yok"></i>Görünmüyor</span><span class="hide-s">Noktalar sırayla YouTube, Instagram, Facebook, TikTok.</span></div></section>`;
-}
-const notes = list => list.length ? `<ul class="notes">${list.map(w => `<li class="${w.level === 'red' ? 'red' : ''}"><span><b>${w.level === 'red' ? 'Sorun' : 'Dikkat'}</b> ${esc(w.text)}</span>${w.renew && LIVE ? `<button type="button" class="btn" data-renew="${esc(w.renew)}">İzni yenile</button>` : ''}</li>`).join('')}</ul>` : '';
-
-function goalBox() {
-  const G = D.goal; if (!G) return '';
-  const days = Math.max(0, Math.ceil((new Date(G.until + 'T23:59:59') - Date.now()) / 864e5));
-  return `<section class="box"><div class="top"><h2>Hedef: her YouTube kanalında ${G.subs} abone</h2><span class="sm dim">${days ? days + ' gün kaldı' : 'Süre doldu'}</span></div><div class="goal">${brands.filter(b => !b.closed).map(b => {
-    const n = (b.accounts.find(a => a.platform === 'youtube') || {}).subs, left = G.subs - (n || 0);
-    return `<a class="brandrow" style="min-width:0" href="#${b.id}">${avatar(b)}<span>${esc(b.name)}</span></a><span class="bar" style="${col(b.id)}" aria-hidden="true"><i style="width:${Math.min(100, (n || 0) / G.subs * 100)}%"></i></span><span class="sm"><b class="n">${fmt(n)}</b> <span class="dim">${left <= 0 ? 'hedef tamam' : days ? 'günde ' + Math.ceil(left / days) + ' gerekli' : left + ' eksik'}</span></span>`; }).join('')}</div></section>`;
-}
-function bugun() {
-  const t = D.plan.filter(r => dayOf(r.t) === new Date().toDateString()), done = t.filter(r => r.state === 'ok' || r.state === 'eksik').length;
-  const next = D.plan.find(r => r.t > nowS() && r.state === 'planli');
-  head('Bugün', `Bugünkü ${t.length} yayından ${done} tanesi çıktı. ${next ? `Sıradaki: ${dayOf(next.t) === new Date().toDateString() ? '' : 'yarın '}${hm(next.t)} ${esc(byId[next.brand].name)}.` : ''}`);
-  const accs = brands.flatMap(b => b.accounts), views = add(accs, a => a.views), likes = add(accs, a => a.likes), g = grown(accs, 'd1');
-  const fresh = videos.filter(v => v.gain != null && v.gain > 0).sort((a, b) => b.gain - a.gain).slice(0, 7);
-  $('view').innerHTML = notes(D.warnings) + dayBox()
-    + `<section class="box sum" aria-label="Toplamlar"><div><div class="dim sm">Toplam izlenme</div><div class="v">${fmt(views)}</div><div class="sm dim">${gainText(g)}</div></div>
-      <div><div class="dim sm">Abone ve takipçi</div><div class="v">${fmt(add(accs, a => a.subs))}</div><div class="sm dim">${g ? `<span class="${g.subs > 0 ? 'gain' : ''}">${g.subs >= 0 ? '+' : ''}${fmt(g.subs)}</span> ${span(g.hours)}` : ''}</div></div>
-      <div><div class="dim sm">Yayındaki video</div><div class="v">${fmt(videos.length)}</div><div class="sm dim">${brands.length} kanal, ${accs.length} hesap</div></div>
-      <div><div class="dim sm">Beğeni</div><div class="v">${fmt(likes)}</div><div class="sm dim">1.000 izlenmede ${views ? nf.format(Math.round(likes / views * 1e4) / 10) : '–'}</div></div></section>
-    ${goalBox()}<div class="cols">${chartBox()}<section class="box"><div class="top"><h2>${fresh.length ? 'Son 24 saatte en çok izlenen' : 'En çok izlenen'}</h2><a class="sm" href="#videolar">Tüm videolar</a></div>
-      ${vlist(fresh.length ? fresh : videos.slice().sort((a, b) => b.views - a.views).slice(0, 7), fresh.length ? 'gain' : 'views')}</section></div>`;
-  drawChart();
-}
-function vlist(vs, key) {
-  return vs.length ? `<ul class="vids">${vs.map(v => `<li><a href="${link(v.url)}" target="_blank" rel="noopener"><span class="th">${v.thumb ? `<img src="${link(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-alt="${PN[v.plat][0]}">` : PN[v.plat][0]}</span>
-    <span><span class="ttl">${esc(v.title)}</span><span class="sm dim"><i class="swatch" style="${col(v.brand)}"></i>${esc(byId[v.brand].name)}, ${PN[v.plat]}, ${dm(v.t)}</span></span>
-    <span class="r"><b>${key === 'gain' ? '+' + short(v.gain) : short(v.views)}</b><span class="sm dim">${key === 'gain' ? short(v.views) + ' toplam' : 'izlenme'}</span></span></a></li>`).join('')}</ul>` : '<p class="empty">Henüz video yok.</p>';
-}
-
-/* ---------- charts */
-function chartBox(only) {
-  return `<section class="box" id="cbox" data-only="${only || ''}"><div class="top"><h2 id="ctitle"></h2><div class="seg" role="group" aria-label="Grafik">${[['gun', 'Güne göre'], ['toplam', 'Toplam']].map(([k, n]) => `<button type="button" data-chart="${k}" aria-pressed="${k === ui.chart}">${n}</button>`).join('')}</div>
-    <div class="seg" role="group" aria-label="Süre">${[7, 14, 30].map(n => `<button type="button" data-range="${n}" aria-pressed="${n === ui.range}">${n} gün</button>`).join('')}</div></div>
-    <p class="sm dim" id="cnote" style="margin:-8px 0 10px"></p><div class="legend" id="clegend"></div><div class="chart" id="chart"></div></section>`;
-}
-const nice = v => { if (v <= 0) return 10; const p = 10 ** Math.floor(Math.log10(v)); return [1, 2, 2.5, 5, 10].find(m => m * p >= v) * p; };
-function drawChart() {
-  const box = $('cbox'), host = $('chart'); if (!box || !host) return;
-  const only = box.dataset.only, bs = brands.filter(b => only ? b.id === only : !b.closed), W = host.clientWidth || 600, H = 250, m = {l: 50, r: 10, t: 8, b: 26};
-  const legend = only ? '' : bs.map(b => `<span><i style="${col(b.id)}"></i>${esc(b.name)}</span>`).join('');
-  $('clegend').innerHTML = legend;
-  const grid = (lo, hi, y) => [0, 1, 2, 3, 4].map(i => { const v = lo + (hi - lo) * i / 4; return `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--hair)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${short(v)}</text>`; }).join('');
-  let pts, tipHtml, xOf, svg;
-  if (ui.chart === 'gun') {
-    $('ctitle').textContent = 'Yayın gününe göre izlenme'; $('cnote').textContent = 'O gün çıkan videoların bugüne kadar topladığı izlenme.';
-    const t0 = new Date(); t0.setHours(0, 0, 0, 0);
-    pts = Array.from({length: ui.range}, (_, i) => { const d = new Date(t0); d.setDate(d.getDate() - ui.range + 1 + i); return {d, by: {}, n: 0}; });
-    const idx = Object.fromEntries(pts.map((p, i) => [p.d.toDateString(), i]));
-    for (const v of videos) { const p = pts[idx[dayOf(v.t)]]; if (p && bs.some(b => b.id === v.brand)) { p.by[v.brand] = (p.by[v.brand] || 0) + (v.views || 0); p.n++; } }
-    const max = nice(Math.max(1, ...pts.map(p => Object.values(p.by).reduce((a, b) => a + b, 0)))), step = (W - m.l - m.r) / pts.length, bw = Math.min(30, step * .64);
-    const y = v => H - m.b - v / max * (H - m.t - m.b), every = Math.ceil(pts.length / Math.max(2, Math.floor((W - m.l) / 66)));
-    xOf = i => m.l + step * (i + .5);
-    svg = grid(0, max, y) + pts.map((p, i) => { let b0 = 0; const seg = bs.filter(b => p.by[b.id] > 0);
-      return ((pts.length - 1 - i) % every ? '' : `<text x="${xOf(i)}" y="${H - 6}" text-anchor="middle">${dm(p.d / 1000)}</text>`) + seg.map((b, j) => { const y0 = y(b0), y1 = y(b0 += p.by[b.id]), h = Math.max(1, y0 - y1 - (j ? 2 : 0)), r = j === seg.length - 1 ? Math.min(4, h, bw / 2) : 0, l = xOf(i) - bw / 2;
-        return `<path style="${col(b.id)};fill:var(--c)" d="M${l},${y1 + h}V${y1 + r}q0,${-r} ${r},${-r}h${bw - 2 * r}q${r},0 ${r},${r}V${y1 + h}z"/>`; }).join(''); }).join('');
-    tipHtml = p => `<div class="dim">${p.d.toLocaleDateString('tr-TR', {weekday: 'long', day: 'numeric', month: 'long'})}, ${p.n} gönderi</div>` + bs.filter(b => p.by[b.id] != null).map(b => `<div><i class="swatch" style="${col(b.id)}"></i>${esc(b.name)}<b>${fmt(p.by[b.id])}</b></div>`).join('');
-  } else {
-    $('ctitle').textContent = 'Toplam izlenme'; $('cnote').textContent = 'Saatlik ölçümlerin birleşimi. Elle okunan hesaplar dahil değil.';
-    const from = nowS() - ui.range * 86400, L = bs.map(b => ({b, s: b.accounts.filter(a => a.source !== 'elle' && a.series.length).map(a => a.series)})).filter(x => x.s.length);
-    const times = [...new Set(L.flatMap(x => x.s.flat().map(p => p[0])).filter(t => t >= from))].sort((a, b) => a - b);
-    const at = (s, t) => { let v = null; for (const p of s) if (p[0] <= t) v = p[1]; else break; return v; };
-    pts = times.map(t => ({t, by: Object.fromEntries(L.map(x => { const v = x.s.map(s => at(s, t)); return [x.b.id, v.some(q => q == null) ? null : v.reduce((a, c) => a + c, 0)]; }))}));
-    if (pts.length < 2) { host.innerHTML = '<p class="empty">Bu süre için yeterli ölçüm yok. Ölçümler saatte bir birikiyor.</p>'; return; }
-    const vals = pts.flatMap(p => Object.values(p.by)).filter(v => v != null), max = nice(Math.max(...vals)), t0 = times[0], t1 = times[times.length - 1];
-    const y = v => H - m.b - v / max * (H - m.t - m.b); xOf = i => m.l + (pts[i].t - t0) / (t1 - t0) * (W - m.l - m.r - 4);
-    const same = t1 - t0 < 2 * 86400;
-    svg = grid(0, max, y) + [0, .5, 1].map(f => `<text x="${m.l + f * (W - m.l - m.r - 4)}" y="${H - 6}" text-anchor="${['start', 'middle', 'end'][f * 2]}">${same ? hm(t0 + f * (t1 - t0)) : dm(t0 + f * (t1 - t0))}</text>`).join('')
-      + L.map(x => { const q = pts.map((p, i) => [xOf(i), p.by[x.b.id]]).filter(p => p[1] != null).map(p => [p[0], y(p[1])]), e = q[q.length - 1]; return q.length ? `<g style="${col(x.b.id)}"><polyline fill="none" stroke="var(--c)" stroke-width="2" stroke-linejoin="round" points="${q.map(p => p.join()).join(' ')}"/><circle cx="${e[0]}" cy="${e[1]}" r="4" fill="var(--c)" stroke="var(--surface)" stroke-width="2"/></g>` : ''; }).join('');
-    tipHtml = p => `<div class="dim">${dm(p.t)} ${hm(p.t)}</div>` + L.filter(x => p.by[x.b.id] != null).map(x => `<div><i class="swatch" style="${col(x.b.id)}"></i>${esc(x.b.name)}<b>${fmt(p.by[x.b.id])}</b></div>`).join('');
+function chips() {
+  if (pick && !brandOf(pick)) pick = '';
+  const sig = D.brands.map(b => b.id + b.avatar).join(); if ($('chips')._s !== sig) {
+    $('chips')._s = sig;
+    $('chips').replaceChildren(...[{id: '', name: 'Tüm hesaplar'}, ...D.brands.filter(b => !b.closed)].map(b => {
+      const x = el('button'); x.dataset.id = b.id; if (b.id) x.append(avatar(b)); x.append(b.name);
+      x.onclick = () => { pick = b.id; shown = 40; store.set('kanal', pick); draw(); x.scrollIntoView({block: 'nearest', inline: 'nearest'}); }; return x; }));
   }
-  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc($('ctitle').textContent)}. Sayılar Videolar ve Kanallar sayfalarında tablo olarak var."><line id="cx" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink3)" visibility="hidden"/>${svg}</svg><div class="tip" hidden></div>`;
-  const tip = host.querySelector('.tip'), cx = host.querySelector('#cx');
-  host.onpointermove = e => { const r = host.getBoundingClientRect(), px = e.clientX - r.left; let i = 0; pts.forEach((_, k) => { if (Math.abs(xOf(k) - px) < Math.abs(xOf(i) - px)) i = k; });
-    cx.setAttribute('x1', xOf(i)); cx.setAttribute('x2', xOf(i)); cx.setAttribute('visibility', 'visible'); tip.innerHTML = tipHtml(pts[i]); tip.hidden = false;
-    tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, xOf(i) + (xOf(i) > r.width / 2 ? -tip.offsetWidth - 12 : 12))) + 'px'; tip.style.top = '8px'; };
-  host.onpointerleave = () => { tip.hidden = true; cx.setAttribute('visibility', 'hidden'); };
+  for (const x of $('chips').children) x.setAttribute('aria-pressed', x.dataset.id === pick);
 }
 
-/* ---------- channels */
-const state = a => a.source === 'elle' ? (a.asof ? `<span class="dim">Elle okundu, ${ago(a.asof)}</span>` : '<span class="dim">Sayı vermiyor</span>') : a.stale ? `<span class="st warn">${a.ok ? 'Eski sayı, ' + ago(a.asof) : 'Alınamadı'}</span>` : '<span class="st good">Güncel</span>';
-function kanallar() {
-  head('Kanallar', 'Bütün kanalların tek tabloda karşılaştırması.');
-  const cell = (b, p) => { const a = b.accounts.find(x => x.platform === p); return `<td class="num">${a ? short(a.views) : ''}</td>`; };
-  $('view').innerHTML = `<section class="box"><div class="wrap"><table><thead><tr><th>Kanal</th><th class="num">İzlenme</th><th class="num">Artış</th><th class="num">Takipçi</th><th class="num">Gönderi</th>${Object.values(PN).map(p => `<th class="num">${p}</th>`).join('')}</tr></thead><tbody>
-    ${brands.map(b => { const g = grown(b.accounts, 'd1'); return `<tr><td><a class="brandrow" href="#${b.id}">${avatar(b)}<span><b>${esc(b.name)}</b><br><span class="sm dim">${b.closed ? 'Yayına kapalı' : b.slots.join(' ve ')}</span></span></a></td><td class="num"><b>${fmt(b.views)}</b></td><td class="num">${g ? `<span class="gain">+${fmt(g.views)}</span><br><span class="sm dim">${span(g.hours)}</span>` : '<span class="dim">–</span>'}</td><td class="num">${fmt(b.subs)}</td><td class="num">${fmt(b.count)}</td>${Object.keys(PN).map(p => cell(b, p)).join('')}</tr>`; }).join('')}</tbody></table></div>
-    <p class="sm dim" style="margin-top:12px">Platform sütunları izlenmeyi gösterir. Çizgi, o hesabın sayı vermediği anlamına gelir.</p></section>`;
-}
-function kanal(b) {
-  const g = grown(b.accounts, 'd1'), vs = videos.filter(v => v.brand === b.id).sort((x, y) => ui.bsort === 't' ? y.t - x.t : (y.views ?? -1) - (x.views ?? -1)).slice(0, 12), yt = b.accounts.find(a => a.platform === 'youtube');
-  head(b.name, `${esc(b.about)}. ${esc(b.lang)}${b.closed ? '' : `, her gün ${b.slots.join(' ve ')}`}.`);
-  $('view').innerHTML = `<section class="box sum"><div style="display:flex;align-items:center">${avatar(b, true)}</div><div><div class="dim sm">İzlenme</div><div class="v">${fmt(b.views)}</div><div class="sm dim">${gainText(g)}</div></div><div><div class="dim sm">Abone ve takipçi</div><div class="v">${fmt(b.subs)}</div></div><div><div class="dim sm">Gönderi</div><div class="v">${fmt(b.count)}</div></div></section>
-    <section class="box"><div class="top"><h2>Hesaplar</h2>${yt && yt.id && yt.authuser != null ? `<a class="btn" href="https://studio.youtube.com/channel/${esc(yt.id)}?authuser=${+yt.authuser}" target="_blank" rel="noopener">YouTube Studio'yu aç</a>` : ''}</div><div class="wrap"><table><thead><tr><th>Platform</th><th class="num">İzlenme</th><th class="num">Takipçi</th><th class="num">Beğeni</th><th class="num">Gönderi</th><th>Durum</th></tr></thead><tbody>
-      ${b.accounts.map(a => `<tr><td><a href="${link(a.url)}" target="_blank" rel="noopener">${PN[a.platform]}</a><br><span class="sm dim">${esc(a.name)}</span></td><td class="num">${fmt(a.views)}</td><td class="num">${fmt(a.subs)}</td><td class="num">${fmt(a.likes)}</td><td class="num">${fmt(a.count)}</td><td>${state(a)}</td></tr>`).join('')}</tbody></table></div></section>
-    ${b.closed ? '' : dayBox(b.id)}<div class="cols">${chartBox(b.id)}<section class="box"><div class="top"><h2>Videolar</h2><div class="seg" role="group" aria-label="Sıralama">${[['t', 'Yeni'], ['views', 'Çok izlenen']].map(([k, n]) => `<button type="button" data-bsort="${k}" aria-pressed="${k === ui.bsort}">${n}</button>`).join('')}</div></div>${vlist(vs, 'views')}</section></div>`;
-  drawChart();
+function totals() {
+  const T = $('tot'), L = ['Toplam izlenme', 'Takipçi', 'Beğeni', 'Yorum'], a = accs();
+  if (!T.children.length) T.append(...L.map(t => { const d = el('div'); d.append(el('span', '', t), el('b', 'n'), el('small')); return d; }));
+  const v = ['views', 'subs', 'likes', 'comments'].map(k => sum(a, x => x[k])), g = [sum(a, gain), sum(a, x => x.d1 ? x.d1.subs : null)];
+  const part = k => { const n = a.filter(x => x[k] == null).length; return n ? `${a.length - n}/${a.length} hesap` : ''; };
+  [...T.children].forEach((d, i) => {
+    set(d.children[1], fmt(v[i]), v[i]);
+    const s = d.children[2]; set(s, i < 2 ? (g[i] == null ? '' : `${plus(g[i])} (24 saat)`) : part(i === 2 ? 'likes' : 'comments')); cls(s, 'up', i < 2 && g[i] > 0);
+  });
 }
 
-/* ---------- videos */
-function videolar() {
-  head('Videolar', `${fmt(videos.length)} gönderi.${D.hidden ? ` Ayrıca ${D.hidden} video gizli duruyor.` : ''}`);
-  const opt = (v, t, c) => `<option value="${esc(v)}"${v === c ? ' selected' : ''}>${esc(t)}</option>`;
-  $('view').innerHTML = `<section class="box"><div class="tools"><input id="q" type="search" placeholder="Başlıkta ara" aria-label="Başlıkta ara" value="${esc(ui.q)}">
-    <select data-f="brand" aria-label="Kanal">${opt('', 'Bütün kanallar', ui.brand)}${brands.map(b => opt(b.id, b.name, ui.brand)).join('')}</select>
-    <select data-f="plat" aria-label="Platform">${opt('', 'Bütün platformlar', ui.plat)}${Object.entries(PN).map(([k, n]) => opt(k, n, ui.plat)).join('')}</select>
-    <select data-f="sort" aria-label="Sıralama">${[['t', 'En yeni'], ['views', 'En çok izlenen'], ['gain', 'Son 24 saatte artan'], ['likes', 'En çok beğenilen'], ['comments', 'En çok yorum alan']].map(([k, n]) => opt(k, n, ui.sort)).join('')}</select></div><div id="vt"></div></section>`;
-  vtable();
-}
-function vtable() {
-  const low = s => s.toLocaleLowerCase('tr'), q = low(ui.q.trim());
-  const all = videos.filter(v => (!ui.brand || v.brand === ui.brand) && (!ui.plat || v.plat === ui.plat) && (!q || low(v.title).includes(q))).sort((a, b) => (b[ui.sort] ?? -1) - (a[ui.sort] ?? -1) || b.t - a.t);
-  $('vt').innerHTML = all.length ? `<div class="wrap"><table><thead><tr><th>Video</th><th class="num">İzlenme</th><th class="num hide-s">Son 24 saat</th><th class="num hide-s">Beğeni</th><th class="num hide-s">Yorum</th></tr></thead><tbody>${all.slice(0, ui.max).map(v => `<tr><td><a href="${link(v.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:flex;gap:12px;align-items:center"><span class="th" style="flex:none">${v.thumb ? `<img src="${link(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-alt="${PN[v.plat][0]}">` : PN[v.plat][0]}</span><span><span class="ttl">${esc(v.title)}</span><span class="sm dim"><i class="swatch" style="${col(v.brand)}"></i>${esc(byId[v.brand].name)}, ${PN[v.plat]}, ${dm(v.t)} ${hm(v.t)}</span></span></a></td><td class="num"><b>${fmt(v.views)}</b></td><td class="num hide-s">${v.gain == null ? '–' : '+' + fmt(v.gain)}</td><td class="num hide-s">${fmt(v.likes)}</td><td class="num hide-s">${fmt(v.comments)}</td></tr>`).join('')}</tbody></table></div>${all.length > ui.max ? `<p style="margin-top:14px"><button type="button" class="btn" data-more>Daha fazla göster (${all.length - ui.max})</button></p>` : ''}` : '<p class="empty">Bu aramaya uyan video yok. Filtreleri değiştirmeyi dene.</p>';
-}
-
-/* ---------- system */
-function sistem() {
-  head('Sistem', D.warnings.length ? `${D.warnings.length} konu dikkat istiyor.` : 'Her şey çalışıyor.');
-  const s = D.system, left = t => { const d = (t - nowS()) / 86400; return d < 0 ? 'süresi doldu' : d < 2 ? Math.max(1, Math.round(d * 24)) + ' saat kaldı' : Math.floor(d) + ' gün kaldı'; };
-  const perm = (n, p, id) => `<tr><td>${esc(n)}</td><td>${p.ok === false ? '<span class="st bad">Bitmiş</span>' : p.ok == null ? '<span class="dim">Kontrol edilemedi</span>' : `<span class="st ${p.until && p.until - nowS() < 259200 ? 'warn' : 'good'}">Çalışıyor</span>`}</td><td class="dim">${p.until ? `${dm(p.until)} ${hm(p.until)}, ${left(p.until)}` : p.ok ? 'Bitiş tarihi yok' : ''}</td><td style="text-align:right">${id && LIVE ? `<button type="button" class="btn" data-renew="${esc(id)}">İzni yenile</button>` : ''}</td></tr>`;
-  const src = brands.filter(b => !b.closed).flatMap(b => b.accounts.map(a => `<tr><td>${esc(b.name)}</td><td>${PN[a.platform]}</td><td>${state(a)}</td></tr>`)).join('');
-  $('view').innerHTML = notes(D.warnings) + `<section class="box"><div class="top"><h2>Yükleme izinleri</h2></div><div class="wrap"><table><tbody>${s.perms.map(p => perm(p.name + ' (YouTube)', p, p.id)).join('')}${perm('Kafa Kurcala (TikTok)', s.tiktok)}</tbody></table></div>${LIVE ? '<p class="sm dim" style="margin-top:10px">İzni yenile, Google\'ın izin sayfasını açar. Orada adı yazan kanalın hesabını seç.</p>' : ''}</section>
-    <section class="box"><div class="top"><h2>Otomatik görevler</h2></div><div class="wrap"><table><thead><tr><th>Görev</th><th>Son çalışma</th><th>Sıradaki</th><th>Durum</th></tr></thead><tbody>${s.tasks.map(t => `<tr><td>${esc(t.name)}</td><td>${t.last ? ago(t.last) : '–'}</td><td>${t.next ? dm(t.next) + ' ' + hm(t.next) : '–'}</td><td>${t.running ? 'Çalışıyor' : t.ok ? '<span class="st good">Sorunsuz</span>' : '<span class="st bad">Hata verdi</span>'}</td></tr>`).join('')}</tbody></table></div>
-      <p class="sm dim" style="margin-top:10px">Video hazırlayan Claude görevleri burada görünmez. Onların sonucunu Yayın akışından izleyebilirsin.</p></section>
-    <div class="cols"><section class="box"><div class="top"><h2>Sayıların kaynağı</h2></div><div class="wrap"><table><thead><tr><th>Kanal</th><th>Platform</th><th>Durum</th></tr></thead><tbody>${src}</tbody></table></div></section>
-    <section class="box"><div class="top"><h2>Son üç günün kayıtları</h2></div>${s.events.length ? `<ul class="plain">${s.events.map(e => `<li style="padding:7px 0"><span class="sm dim">${dm(e.t)} ${hm(e.t)}</span><br>${e.level === 'red' ? '<b class="st bad">Sorun</b> ' : e.level === 'amber' ? '<b class="st warn">Dikkat</b> ' : ''}${esc(e.text)}</li>`).join('')}</ul>` : '<p class="empty">Kayda geçen sorun yok.</p>'}<p class="sm dim" style="margin-top:10px">Diskte ${fmt(s.disk_free_gb)} GB boş yer var.</p></section></div>`;
+function chart() {
+  const a = accs(), svg = document.querySelector('#chart svg'), W = svg.clientWidth || 900, H = 150, top = 18, base = H - 20;
+  const DAYS = a[0].days.length, need = a.filter(x => x.days.some(d => d[1] != null)).length / 2;   // a day measured on too few accounts is left empty
+  const rows = a[0].days.map((d, i) => { const got = a.map(x => x.days[i][1]).filter(x => x != null); const ok = got.length && (i === DAYS - 1 || got.length >= need); return {day: d[0], v: ok ? got.reduce((p, q) => p + q, 0) : null, n: got.length}; });
+  while (rows.length > 7 && rows[0].v == null) rows.shift();   // days before the first measurement are not drawn
+  const sig = JSON.stringify([rows, W]); if (svg._s === sig) return; svg._s = sig;
+  const max = Math.max(1, ...rows.map(r => r.v || 0)), step = W / rows.length, bw = Math.min(34, step * .62), NS = 'http://www.w3.org/2000/svg';
+  const mk = (t, at, text) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; return e; };
+  const name = d => new Date(d + 'T12:00').toLocaleDateString('tr-TR', {day: 'numeric', month: 'short'}), few = W < 560, out = [mk('line', {x1: 0, x2: W, y1: base + .5, y2: base + .5, stroke: 'var(--line)'})];
+  const best = rows.findIndex(r => r.v === max);
+  rows.forEach((r, i) => {
+    const x = i * step + step / 2, last = i === rows.length - 1, h = r.v ? Math.max(2, r.v / max * (base - top)) : 0, q = Math.min(4, h / 2);
+    if (h) out.push(mk('path', {d: `M${x - bw / 2} ${base}v${-(h - q)}q0 ${-q} ${q} ${-q}h${bw - 2 * q}q${q} 0 ${q} ${q}v${h - q}z`, fill: last ? 'var(--soft)' : 'var(--bar)'}));
+    if (r.v == null) out.push(mk('text', {x, y: base - 6, 'text-anchor': 'middle'}, '–'));
+    if (r.v != null && (i === best || last)) out.push(mk('text', {x: Math.min(W - 22, Math.max(22, x)), y: base - h - 5, 'text-anchor': 'middle'}, fmt(r.v)));
+    if (last || !few || (rows.length - 1 - i) % 3 === 0 && i < rows.length - 2) out.push(mk('text', {x, y: H - 4, 'text-anchor': 'middle'}, last ? 'bugün' : name(r.day)));
+    const hit = mk('rect', {x: i * step, y: 0, width: step, height: H, fill: 'transparent'}), tip = $('tip');
+    hit.onpointerenter = hit.onclick = () => { tip.textContent = `${last ? 'Bugün, şu ana kadar' : name(r.day)}: ${r.v == null ? 'ölçüm yok' : fmt(r.v)}${r.v != null && r.n < a.length ? ` (${r.n}/${a.length} hesap)` : ''}`; tip.hidden = false;
+      const half = tip.offsetWidth / 2 + 6, card = $('chart').clientWidth; tip.style.left = Math.min(card - half, Math.max(half, x + 18)) + 'px'; tip.style.top = Math.max(34, svg.offsetTop + base - h - 24) + 'px'; };
+    hit.onpointerleave = () => { tip.hidden = true; }; out.push(hit);
+  });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('aria-label', 'Günlük izlenme: ' + rows.map(r => `${name(r.day)} ${r.v == null ? 'ölçüm yok' : fmt(r.v)}`).join(', ')); svg.replaceChildren(...out);
 }
 
-/* ---------- drawing and events */
-let drawn = '';
-function render(keep) {
-  if (!D) { if (!$('pk')) $('view').innerHTML = '<p class="box">Sayılar ilk kez toplanıyor. Bu bir dakika sürebilir.</p>'; return; }
-  const r = route(), y = scrollY, q = document.activeElement && document.activeElement.id === 'q' ? $('q').selectionStart : null;
-  nav(); byId[r] ? kanal(byId[r]) : ({bugun, kanallar, videolar, sistem})[r]();
-  if (keep) { scrollTo(0, y); if (q != null && $('q')) { $('q').focus(); $('q').setSelectionRange(q, q); } } else if (drawn && drawn !== r) scrollTo(0, 0);
-  drawn = r;
+const COL = [['subs', 'Takipçi'], ['views', 'İzlenme'], ['gain', 'Son 24 saat'], ['likes', 'Beğeni'], ['comments', 'Yorum']];
+function line(first, c) {
+  const r = el('div', 'row ' + c); r.append(first); r.n = {};
+  for (const [k, l] of COL) { const n = r.n[k] = el('div', 'n'); n.dataset.l = l; r.append(n); }
+  r.when = el('div', 'when'); r.append(r.when); return r;
 }
-document.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  const set = (k, v, sel) => { ui[k] = v; render(true); const n = document.querySelector(sel); if (n) n.focus({preventScroll: true}); };
-  if (d.day) { ui.slot = null; set('day', +d.day, `[data-day="${d.day}"]`); }
-  else if (d.slot) set('slot', ui.slot === d.slot ? null : d.slot, `[data-slot="${d.slot}"]`);
-  else if (d.chart) set('chart', d.chart, `[data-chart=${d.chart}]`);
-  else if (d.range) set('range', +d.range, `[data-range="${d.range}"]`);
-  else if (d.bsort) set('bsort', d.bsort, `[data-bsort=${d.bsort}]`);
-  else if ('more' in d) { ui.max += 100; vtable(); }
-  else if (d.renew) renew(d.renew, b);
-});
-document.addEventListener('input', e => { if (e.target.id === 'q') { ui.q = e.target.value; ui.max = 50; vtable(); } });
-document.addEventListener('change', e => { const f = e.target.dataset.f; if (f) { ui[f] = e.target.value; ui.max = 50; vtable(); } });
-document.addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG') i.replaceWith(i.dataset.alt || ''); }, true);
-addEventListener('hashchange', () => { if (REMOTE && /k=/.test(location.hash)) { load(); return; } ui.slot = null; render(); });
-let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(drawChart, 120); });
+function fill(r, o) { for (const [k] of COL) { set(r.n[k], k === 'gain' ? plus(o[k]) : fmt(o[k]), o[k]); } cls(r.n.gain, 'up', o.gain > 0); r.n.gain.title = o.d1 && o.d1.hours < 20 ? `Son ${o.d1.hours} saatte. Bu hesap günde bir iki kez okunuyor.` : ''; }
+function tables() {
+  const box = $('hesap'), list = D.brands.filter(b => !pick || b.id === pick), sig = list.map(b => b.id + b.avatar + D.accounts.filter(a => a.brand === b.id).map(a => a.key)).join('|');
+  if (box._s !== sig) {
+    box._s = sig; box.rows = {};
+    const head = el('div', 'row head'); head.append(el('div', '', 'Hesap'), ...COL.map(c => el('div', 'n', c[1])), el('div', 'when', 'Güncelleme'));
+    box.replaceChildren(head, ...list.map(b => {
+      const s = el('section', 'card brand' + (b.closed ? ' closed' : '')), w = el('div', 'who'); w.append(avatar(b), el('span', '', b.name)); const own = D.accounts.filter(x => x.brand === b.id), one = own.length === 1; if (one) w.append(el('em', '', PLAT[own[0].platform] + (b.closed ? ', kapalı' : '')));
+      s.append(box.rows['b:' + b.id] = line(w, 'sum'));
+      if (one) s.classList.add('one'); else for (const a of own) { const l = el('a', 'who'); l.href = a.url; l.target = '_blank'; l.rel = 'noopener'; l.append(icon(a.platform), el('span', '', PLAT[a.platform])); l.title = a.name; s.append(box.rows[a.key] = line(l, '')); }
+      return s; }));
+  }
+  for (const b of list) {
+    const as = D.accounts.filter(a => a.brand === b.id); fill(box.rows['b:' + b.id], {subs: sum(as, a => a.subs), views: sum(as, a => a.views), gain: sum(as, gain), likes: sum(as, a => a.likes), comments: sum(as, a => a.comments)});
+    if (as.length === 1) box.rows['b:' + b.id].live = as[0]; else for (const a of as) { const r = box.rows[a.key]; fill(r, {...a, gain: gain(a)}); r.live = a; }
+  }
+  stamps();
+}
+function stamps() {
+  for (const r of Object.values($('hesap').rows || {})) if (r.live) { const a = r.live; r.when.title = a.stale ? a.error || '' : a.live ? 'Kendiliğinden yenilenir' : 'Bu platform sayı vermiyor. Günlük görev profile girince okur.';
+    if (!r.dot) { r.dot = el('i', 'dot'); r.txt = el('span'); r.when.append(r.dot, r.txt); } r.dot.className = 'dot' + (a.stale ? ' bad' : a.live ? ' on' : ''); if (r.txt.textContent !== when(a.asof)) r.txt.textContent = when(a.asof); }
+}
 
-/* ---------- data */
-function say(t, red) { $('msg').innerHTML = t ? `<li class="${red ? 'red' : ''}">${esc(t)}</li>` : ''; }
-function busy(on) { const b = $('refresh'); b.disabled = on; b.classList.toggle('busy', on); b.textContent = on ? 'Yenileniyor' : 'Yenile'; }
-const call = async (u, post) => { const r = await fetch(u, {cache: 'no-store', signal: AbortSignal.timeout(15000), ...(post ? {method: 'POST', headers: {'X-Panel': '1'}} : {})}); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
-let timer;
-async function live(force) {
-  clearTimeout(timer); let wait = 60000;
-  try {
-    if (force) { busy(true); await call('/api/yenile', true); }
-    const j = await call('/api/veri');
-    if (j.data && (!D || j.data.ts !== D.ts)) { const first = !D; take(j.data); render(!first); } else foot();
-    busy(j.busy); if (j.busy) wait = 2000;
-    say(j.error ? `Yenilenemedi: ${j.error}. Son kayıtlı sayılar gösteriliyor.` : '');
-  } catch (e) { busy(false); wait = 10000; say('Panel programına ulaşılamıyor. Masaüstündeki Kanal Paneli simgesine tekrar tıkla.', true); }
-  timer = setTimeout(live, wait);
+function videos() {
+  const box = $('video'), p = $('plat').value, by = $('sort').value, keys = new Set(accs().filter(a => !p || a.platform === p).map(a => a.key));
+  const all = D.videos.filter(v => keys.has(v.key)).sort((a, b) => (b[by] ?? -1) - (a[by] ?? -1) || b.t - a.t), list = all.slice(0, shown);
+  box.rows = box.rows || new Map();
+  if (!box.top) { box.top = el('div', 'vid head'); box.top.append(el('div'), el('div', '', 'Video'), ...['İzlenme', 'Son 24 saat', 'Beğeni', 'Yorum'].map(t => el('div', 'n', t))); }
+  const nodes = list.map(v => {
+    const id = v.key + v.id; let r = box.rows.get(id);
+    if (!r) {
+      const a = byKey(v.key), pic = el('div', 'pic'), t = el('div', 'txt'), l = el('a', 'ti', v.title); r = el('div', 'vid'); r.n = {}; l.href = v.url; l.target = '_blank'; l.rel = 'noopener';
+      const ph = icon(a.platform); if (v.thumb) { const i = el('img'); i.loading = 'lazy'; i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onerror = () => i.replaceWith(ph); i.src = v.thumb; pic.append(i); } else pic.append(ph);
+      t.append(l, el('div', 'sub', `${brandOf(a.brand).name} · ${PLAT[a.platform]} · ${new Date(v.t * 1000).toLocaleString('tr-TR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}`)); r.append(pic, t);
+      for (const [k, n] of [['views', 'İzlenme'], ['gain', 'Son 24 saat'], ['likes', 'Beğeni'], ['comments', 'Yorum']]) { const c = r.n[k] = el('div', 'n'); c.dataset.l = n; r.append(c); }
+      box.rows.set(id, r);
+    }
+    for (const k in r.n) set(r.n[k], k === 'gain' ? plus(v[k]) : fmt(v[k]), v[k]); cls(r.n.gain, 'up', v.gain > 0); return r;
+  });
+  const want = nodes.length ? [box.top, ...nodes] : [el('div', 'empty', 'Bu seçimde video yok.')];
+  if (want.length !== box.children.length || want.some((n, i) => box.children[i] !== n)) box.replaceChildren(...want);
+  $('more').hidden = tab !== 'video' || all.length <= shown;
 }
-async function renew(id, b) {
-  b.disabled = true;
-  try { await call('/api/izin/' + id, true); b.textContent = 'Google sayfası açıldı'; } catch (_) { b.disabled = false; say('İzin sayfası açılamadı. Paneli kapatıp yeniden açmayı dene.', true); }
+
+function notes() {
+  const sig = JSON.stringify(D.notes); if ($('notes')._s === sig) return; $('notes')._s = sig;
+  $('notes').replaceChildren(...D.notes.map(n => { const d = el('div', 'note'); d.append(el('span', '', n.text)); if (!REMOTE) { const b = el('button', '', 'Yenile'); b.title = 'Google sayfasını açar, kanalı sen seçersin'; b.onclick = () => post('/api/izin/' + n.renew); d.append(b); } return d; }));
 }
-const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-let memo = {};
+function draw() {
+  if (!D) return; chips(); totals(); chart(); notes();
+  for (const b of document.querySelectorAll('nav [data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === tab);
+  $('hesap').hidden = tab !== 'hesap'; $('video').hidden = document.querySelector('.sel').hidden = tab !== 'video';
+  if (tab === 'hesap') { tables(); $('more').hidden = true; } else videos();
+  $('foot').textContent = REMOTE ? 'Telefondaki sayılar bilgisayar açıkken 15 dakikada bir gelir. Yeşil nokta: sayı kendiliğinden yenilenir. Gri nokta: platform sayı vermiyor, günlük görev okuyor.'
+    : 'Yeşil nokta: sayı kendiliğinden yenilenir (YouTube dakikada bir, Instagram ve Facebook 3 dakikada bir). Gri nokta: platform sayı vermiyor, günlük görev okuyor. Tire: sayı bilinmiyor.';
+}
+function state() {
+  const s = $('state'); if (!s.dot) { s.textContent = ''; s.dot = el('i', 'dot'); s.t = el('span'); s.append(s.dot, s.t); }
+  const age = D ? Math.max(0, Math.round(Date.now() / 1000 - D.ts)) : null, bad = fails > 2 || meta.error, old = age > (REMOTE ? 2700 : 900);
+  s.dot.className = 'dot' + (!D ? '' : bad || old ? ' bad' : ' on');
+  const text = !D ? (meta.msg || 'Yükleniyor') : fails > 2 ? 'Bağlantı yok, son sayılar ' + when(D.ts) : meta.error ? `${meta.error}, son sayılar ${when(D.ts)}` : age < 60 ? `Güncel, ${age} sn önce` : `Son güncelleme ${when(D.ts)}`;
+  if (s.t.textContent !== text) s.t.textContent = text; cls($('again'), 'go', meta.busy);
+}
+
+const post = u => fetch(u, {method: 'POST', headers: {'X-Panel': '1'}}).catch(() => { });
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)); let memo = null;
 async function remote() {   // AES-GCM, key from the access code kept on this phone
-  const h = location.hash.match(/k=([^&]+)/); let pass = store.get('panelKey');
-  if (h) { pass = decodeURIComponent(h[1]); store.set('panelKey', pass); history.replaceState(null, '', location.pathname); }
-  if (!pass) throw new Error('nokey');
-  const e = await call(REMOTE.url + '?t=' + Date.now());
-  if (memo.id !== pass + e.salt) {
-    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
-    memo = {id: pass + e.salt, key: await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(e.salt), iterations: e.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt'])};
-  }
-  try { return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(e.iv)}, memo.key, b64(e.ct)))); }
-  catch (_) { store.set('panelKey', null); throw new Error('nokey'); }
+  const h = location.hash.match(/k=([^&]+)/); if (h) { store.set('panelKey', decodeURIComponent(h[1])); history.replaceState(null, '', location.pathname); }
+  const pass = store.get('panelKey'); if (!pass) { meta.msg = 'Bu telefonda erişim kodu yok. Panel bağlantısını bir kez aç.'; return null; }
+  const e = await (await fetch('data.json?t=' + Math.floor(Date.now() / 30000), {cache: 'no-store'})).json();
+  if (!memo || memo.id !== pass + e.salt) { const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    memo = {id: pass + e.salt, key: await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(e.salt), iterations: e.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt'])}; }
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(e.iv)}, memo.key, b64(e.ct))));
 }
-function askKey() {
-  head('Kanal Paneli', 'Bu telefonda ilk açılış.');
-  $('view').innerHTML = '<form class="box" id="pf" style="max-width:460px"><h2>Erişim kodu</h2><p class="dim" style="margin:6px 0 12px">Bağlantıyla açarsan kod kendiliğinden girilir. Elle girmek için kodu buraya yaz.</p><div class="tools"><input id="pk" aria-label="Erişim kodu" autocomplete="off"><button class="btn">Aç</button></div></form>';
-  $('pf').onsubmit = e => { e.preventDefault(); const v = $('pk').value.trim(); if (v) { store.set('panelKey', v); load(); } };
-}
-async function phone() {
-  busy(true);
+let loading = false;
+async function load() {
+  if (loading) return; loading = true;
   try {
-    const d = await remote();
-    if (d.v !== 2) throw new Error('old');
-    if (!D || d.ts !== D.ts) { const first = !D; take(d); render(!first); } else foot();
-    say(nowS() - d.ts > 2700 ? `Son sayılar ${ago(d.ts)} alınmış. Bilgisayar kapalı olabilir, açılınca kendiliğinden güncellenir.` : '');
-  } catch (e) {
-    if (e.message === 'nokey') { D = null; askKey(); say(''); }
-    else say(D ? 'İnternete ulaşılamadı. Son görülen sayılar gösteriliyor.' : 'Sayılar alınamadı. İnternet bağlantını kontrol edip Yenile\'ye bas.', !D);
-  } finally { busy(false); }
+    let d; if (REMOTE) d = await remote(); else { const r = await fetch('/api/veri', {cache: 'no-store', signal: AbortSignal.timeout(15000)}); if (!r.ok) throw 0; const j = await r.json(); d = j.data; meta = {busy: j.busy, error: j.error}; }
+    fails = 0; if (d && d.v === 3 && (!D || d.ts >= D.ts)) { D = d; draw(); }
+  } catch (_) { fails++; } finally { loading = false; state(); }
 }
-function load(force) {
-  if (REMOTE) return phone();
-  if (LIVE) return live(force === true);
-  if (force === true) return location.reload();
-  if (D && nowS() - D.ts > 2700) say(`Bu, kayıtlı bir kopya. Sayılar ${ago(D.ts)} alınmış.`);
-}
-$('refresh').onclick = () => load(true);
-if (EMBED && EMBED.v === 2) take(EMBED);
-render(); load();
-if (REMOTE) {
-  setInterval(() => { if (!document.hidden) phone(); }, 180000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) phone(); });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-}
+$('again').onclick = async () => { cls($('again'), 'go', true); if (!REMOTE) await post('/api/yenile'); setTimeout(load, REMOTE ? 0 : 2500); };
+document.querySelectorAll('nav [data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
+$('plat').onchange = $('sort').onchange = () => { shown = 40; draw(); }; $('more').onclick = () => { shown += 40; draw(); };
+let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => D && chart(), 150); });
+addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+setInterval(() => { if (!document.hidden) load(); }, REMOTE ? 60000 : 5000);
+setInterval(() => { state(); if (D && tab === 'hesap') stamps(); }, 1000);
+if (REMOTE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+load();
 </script>
 </body>
 </html>
